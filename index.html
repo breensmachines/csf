@@ -33,10 +33,11 @@ h1{font-size:clamp(28px,5vw,40px)}
 .tb b{display:block;font:700 19px/1.2 "Barlow Semi Condensed",sans-serif;margin-top:5px}
 .pic{position:relative}.pic .ice{position:absolute;left:-4%;width:108%;bottom:-3%}.tb.off svg{opacity:.45}.small .tb{font-size:12px}.small .tb b{font-size:15px}.small .grp>p{font-size:13px}.small .tb i{padding:0;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.small .grp>p{width:0;min-width:100%}
 .tb i{font-style:normal;display:block;padding-inline:2px}
+.rnd{display:flex;width:fit-content;margin-left:auto;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.rnd input{width:22px;height:22px;margin:0;accent-color:#ffe81a}
 #msg{margin:10px 0 0;text-align:center;font-weight:600;min-height:24px}
 </style>
 <header><div class="w"><div class="top"><h1>CSF volume calculator</h1><div class="tot" id="tot" aria-live="polite">0 <small>mL</small></div></div>
-<div class="rackrow" id="rack"></div><p id="msg"></p></div></header>
+<label class="rnd"><input type="checkbox" id="round"> Round up to whole mL</label><div class="rackrow" id="rack"></div><p id="msg"></p></div></header>
 <style>
 nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
 nav .w{display:flex;gap:4px}
@@ -80,10 +81,10 @@ pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;background:var(--soft);
 <main class="w">
 <section id="s1"><div class="find"><input id="q" type="search" placeholder="Search name, label code or LAB number" aria-label="Search tests"><button class="btn" id="basic" data-a="basic">Add cell count, protein, glucose, culture</button></div>
 <div class="cols" id="list"></div>
-<div class="other"><h2>Test not listed</h2><p class="src">For miscellaneous tests such as Belay. Check the volume with the lab; it isn't on the section sheet.</p><div class="find"><input id="cn" maxlength="60" placeholder="Test name" aria-label="Name of unlisted test"><div class="st" id="cv"></div><button class="btn" id="cadd" data-a="cadd">Add</button></div></div></section>
+<div class="other"><h2>Test not listed</h2><p class="src">For miscellaneous tests. Check the volume with the lab; it isn't on the section sheet.</p><div class="find"><input id="cn" maxlength="60" placeholder="Test name" aria-label="Name of unlisted test"><div class="st" id="cv"></div><button class="btn" id="cadd" data-a="cadd">Add</button></div></div></section>
 <section id="s2" hidden></section></main>
 <div class="bar"><div class="w" id="bar"></div></div>
-<footer class="w">Volumes are minimums from the section's CSF Tests and Volumes sheet, June 11, 2026. Tube order, labels and delivery follow the CSF collection email effective November 2. If any test needs ice, all the CSF goes on ice. Notes marked "lab page" come from the reference lab's own listing. Don't enter patient information. Unofficial aid for one neuroradiology section; confirm current requirements with your lab. <a href="../">More from Matt B</a></footer>
+<footer class="w">Volumes are minimums from the section's CSF Tests and Volumes sheet, June 11, 2026, plus Belay and Cytokine Panel 13. Tube order, labels and delivery follow the CSF collection email effective November 2. If any test needs ice, all the CSF goes on ice. Notes marked "lab page" come from the reference lab's own listing. Don't enter patient information. Unofficial aid for one neuroradiology section; confirm current requirements with your lab. <a href="../">More from Matt B</a></footer>
 <script>
 {
 const N='https://www.testmenu.com/nyumc/Tests/',A='https://ltd.aruplab.com/Tests/Pub/',M='https://www.mayocliniclabs.com/test-catalog/overview/',Q='https://testdirectory.questdiagnostics.com/test/test-detail/';
@@ -118,6 +119,7 @@ const C=[['Basic and chemistry',[
 ['flow','Flow cytometry','LAB5519','FLOW CYTO',50,4,'',{al:'pathology lymphoma'}],
 ['hcg','Beta-hCG tumor marker','LAB10262','HCGC',3,4,N+'316797'],
 ['afp','Alpha-fetoprotein (AFP) tumor marker','LAB10252','AFPTC',2,4,N+'317285'],
+['belay','Belay','','',60,4,'',{al:'summit ascent vantage liquid biopsy ctdna'}],
 ['x1','CNSide','','',0,0,'',{dead:'Collected separately by the neuro-oncology team'}]]],
 ['Autoimmune',[
 ['ocb','Oligoclonal bands, CSF and blood (includes IgG index)','LAB740','OLBP',10,4,N+'317124',{gold:'',al:'ms multiple sclerosis olig'}],
@@ -128,13 +130,14 @@ const C=[['Basic and chemistry',[
 ['mye','Myelopathy, autoimmune/paraneoplastic (Mayo)','','MARUB',20,4,M+'605126',{n:[MAR,'Lab page: 4 mL preferred.']}],
 ['il2','Interleukin-2 receptor, soluble','LAB21471','AI2RCF',4,4,N+'1175826',{ice:1,al:'il-2 il2'}],
 ['il6','Interleukin-6','LAB1977','AI6CSF',4,4,N+'1175827',{ice:1,al:'il-6 il6',n:['Lab page: 1 mL preferred.']}],
+['cyt13','Cytokine Panel 13','','',4,4,A+'3003259',{ice:1,al:'cytokine-13 cytokines interleukin il-13 il13 il-6 il-2',n:['1 mL preferred. The panel includes IL-6 and IL-2 receptor.','Lab page: critical frozen, 30 minutes at room temperature.']}],
 ['mog','MOG antibody IgG','LAB4354','MOG',3,4,A+'3016853',{al:'myelin oligodendrocyte'}],
 ['aqp','Aquaporin-4 (AQP4) antibody IgG','LAB10275','NMO',3,4,A+'2011699',{al:'neuromyelitis'}]]],
 ['Neurodegenerative',[
 ['tau','Phospho-tau / total tau / A-beta 42','LAB1992','ATAUC',20,4,A+'3017653',{ice:1,nf:1,cap:25,sp:'Low-bind polypropylene tube',al:'alzheimer admark athena amyloid ptau',n:['Low-bind polypropylene false-bottom tube (ARUP #58810).','Lab page: drip straight into the tube, no syringe or extension tubing, and not from the first 1 to 2 mL. Tube holds 2.5 mL.']}]]]];
 const T={};for(const[,r]of C)for(const[id,n,l,c,v,h,u,x]of r)T[id]={id,n,l,c,v,h,u,...x};
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),F=v=>String(Math.round(v)/10);
-const fresh=()=>({step:1,on:[],vol:{},two:false,mode:'few',afb:50,lim:80,ro:false,cust:[],cv:10,q:'',cn:''});
+const fresh=()=>({step:1,round:false,on:[],vol:{},two:false,mode:'few',afb:50,lim:80,ro:false,cust:[],cv:10,q:'',cn:''});
 let S=fresh(),old=null;
 const get=id=>T[id]||{...S.cust.find(c=>c.id===id),h:4,l:'',c:'',u:'',cu:1};
 const min=t=>t.id==='afb'?S.afb:t.v;
@@ -155,17 +158,21 @@ function plan(){
     else if(HOME[t.id]){put(tray[S.mode==='few'&&HOME[t.id]===2?0:HOME[t.id]-1],t);if(t.id==='cell'&&S.two)put(tray[3],t)}
     else{pool.push(t);left+=vol(t)}}
   for(const b of tray)if(b.v>S.lim){left+=b.v-S.lim;b.v=S.lim}
-  const room=b=>Math.max(0,S.lim-b.v),add=(b,m)=>{m=Math.min(m,room(b),left);b.p+=m;b.v+=m;left-=m};
-  if(S.mode==='even'){let g=0;while(left>0&&g++<2000){const b=tray.filter(room).sort((a,b)=>a.v-b.v)[0];if(!b)break;add(b,1)}}
+  const room=b=>Math.max(0,S.lim-b.v),U=S.round?10:1,up=v=>Math.ceil(v/U)*U,add=(b,m)=>{m=Math.min(m,room(b),left);b.p+=m;b.v+=m;left-=m};
+  // Rounding: use up the slack in part-filled tubes first, then work in whole mL, then round each tube up
+  if(S.round)for(const b of tray)if(b.v)add(b,up(b.v)-b.v);
+  if(S.mode==='even'){let g=0;while(left>0&&g++<2000){const b=tray.filter(room).sort((a,b)=>a.v-b.v)[0];if(!b)break;add(b,U)}}
   else for(const b of[...tray.filter(b=>b.v).reverse(),...tray.filter(b=>!b.v)])add(b,left);
   while(left>0){const b=mk('e'+extra.length,0);extra.push(b);add(b,left)}
+  const raw=[...tray,...extra,...sp].reduce((a,b)=>a+b.v,0);
+  if(S.round)for(const b of[...tray,...extra,...sp]){const m=b.sp?(b.h[0].cap||b.v):S.lim;b.v=Math.max(b.v,Math.min(up(b.v),m))}
   const ex=[...extra,...sp];ex.forEach((b,i)=>b.no=5+i);
   const seq=[...tray.filter(b=>b.v),...ex],ice=all.some(t=>t.ice);seq.forEach(b=>b.ice=ice);
   for(const b of[...tray,...ex]){const c=[['cell','Cell count'],['prot','Chemistry'],['gluc','Chemistry'],['cult','Culture'],['fung','Culture'],['afb','Culture']].filter(([i])=>b.h.some(t=>t.id===i)).map(x=>x[1]);
     b.role=b.sp||[...new Set(c.concat(b.p?(c.length?'other tests':'Other tests'):[]))].join(' + ')||'Not needed'}
   let lead=0,need=0;for(const b of seq){if(b.h.some(t=>t.nf)){need=Math.max(0,20-lead);break}lead+=b.v}
   const sum=seq.reduce((a,b)=>a+b.v,0);
-  return{all,tray,extra,sp,ex,seq,blood,pool,need,ice,sum,total:sum+(S.ro?need:0)}
+  return{raw,all,tray,extra,sp,ex,seq,blood,pool,need,ice,sum,total:sum+(S.ro?need:0)}
 }
 let POOL1=null;
 const LC=b=>b.h[0]||POOL1;
@@ -226,17 +233,17 @@ ${t.id==='afb'?`<div class="seg">${[[50,'Culture and stain, 5 mL'],[10,'Culture 
   return`<div class="plan"><div>
 <p class="how">You don't need to separate the samples. Fill the tubes shown above and send all of it. It gets divided after delivery.</p>
 ${P.pool.length||P.all.some(t=>HOME[t.id]===2)?`<div class="seg" style="margin-bottom:16px">${[['few','Fewest tubes'],['even','Lab tube order, spread out']].map(([v,l])=>`<button id="m${v}" data-a="mode" data-i="${v}" aria-pressed="${S.mode===v}">${l}</button>`).join('')}</div>`:''}
-<div class="tube"><h3><span>Tests and volumes</span><span>${F(P.sum)} mL</span></h3>${P.all.map(t=>row(t)).join('')}</div></div>
+<div class="tube"><h3><span>Tests and volumes</span><span>${F(P.raw)} mL</span></h3>${P.sum>P.raw?`<p class="src">Rounded up to ${F(P.sum)} mL to collect.</p>`:''}${P.all.map(t=>row(t)).join('')}</div></div>
 <div class="prep"><h2>Have ready</h2><ul>${prep(P).map(x=>`<li>${x}</li>`).join('')}</ul>${P.need?`<div class="seg"><button id="ro" data-a="ro" aria-pressed="${S.ro}">${S.ro?'Including':'Include'} ${F(P.need)} mL of first flow in the total</button></div><p class="src">The lab page says not to use the first 2 mL for this test, and the tubes before it hold only ${F(20-P.need)} mL.</p>`:''}
 <div class="r"><div>Fill limit per tray tube<small>Set to what your tray holds</small></div><div class="st">${step('lim','',S.lim,S.lim<=50,S.lim>=120)}</div></div></div></div>`}
 const NOTE={};for(const[,r]of C)for(const x of r)if(x[7]?.n){NOTE[x[0]]=x[7].n;T[x[0]].n=x[1]}
 function NT(t){return NOTE[t.id]||[]}
 const what=(b,P)=>[...b.h.map(t=>t.n),...(b.p?[`${F(b.p)} mL for other tests`]:[])];
-function text(P){const l=[`CSF total ${F(P.total)} mL (minimum volumes)`];if(S.ro&&P.need)l.push(`First ${F(P.need)} mL: not for testing`);
+function text(P){const l=[`CSF total ${F(P.total)} mL (${S.round?`minimum volumes ${F(P.raw)} mL, rounded up`:'minimum volumes'})`];if(S.ro&&P.need)l.push(`First ${F(P.need)} mL: not for testing`);
   for(const b of P.seq)l.push(`Tube ${b.no}: ${F(b.v)} mL${b.sp?', '+b.sp:''}. ${what(b,P).join('; ')}`);
   if(P.pool.length)l.push(`Other tests: ${P.pool.map(t=>`${t.n} ${F(vol(t))} mL`).join('; ')}`);
   P.blood.forEach(b=>l.push(`Blood: gold top${b.ml?' '+b.ml:''}, ${b.t.n}`));l.push((P.ice?'All CSF on ice, stat. ':'')+'Deliver to 3rd floor lab. One label per tube, extras in the bag.');return l.join('\n')}
-function draw(){const P=plan(),f=document.activeElement?.id;rack(P);
+function draw(){const P=plan(),f=document.activeElement?.id;$('round').checked=S.round;rack(P);
   $('nav').innerHTML=['Orders','Tubes'].map((n,i)=>`<button id="n${i+1}" data-a="go" data-i="${i+1}" ${S.step===i+1?'aria-current="step"':''}>${n}</button>`).join('');
   for(const i of[1,2])$('s'+i).hidden=S.step!==i;
   if(S.step===1)list();if(S.step===2)$('s2').innerHTML=s2(P);
@@ -257,10 +264,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='ro')S.ro=!S.ro;
   if(a==='cv')S.cv=Math.max(1,Math.min(S.lim,s>0?Math.floor(S.cv/5)*5+5:Math.ceil(S.cv/5)*5-5));
   if(a==='cadd'){const n=$('cn').value.trim();if(!n){$('cn').focus();return}const id='u'+Date.now();S.cust.push({id,n,v:S.cv});S.on.push(id);$('cn').value=S.cn='';S.cv=10}
-  if(a==='clr'){old=S;S=fresh();$('q').value=$('cn').value=''}
+  if(a==='clr'){old=S;S={...fresh(),round:old.round};$('q').value=$('cn').value=''}
   if(a==='back'){S=old;old=null;$('q').value=S.q;$('cn').value=S.cn}
   if(a==='copy'){const x=text(plan()),fail=()=>{let p=$('cp');if(!p){p=document.createElement('pre');p.id='cp';$('s2').append(p)}p.textContent=x};navigator.clipboard?navigator.clipboard.writeText(x).then(()=>{b.textContent='Copied'},fail):fail();return}
   draw()});
+$('round').addEventListener('change',e=>{S.round=e.target.checked;draw()});
 $('q').addEventListener('input',e=>{S.q=e.target.value;list()});$('cn').addEventListener('input',e=>S.cn=e.target.value);
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('rack').clientWidth;if(w!==lw){lw=w;rack(plan())}});ro.observe($('rack'));
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
