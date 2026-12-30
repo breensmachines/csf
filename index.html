@@ -120,7 +120,7 @@ const C=[['Basic and chemistry',[
 ['flow','Flow cytometry','LAB5519','FLOW CYTO',50,4,'',{al:'pathology lymphoma'}],
 ['hcg','Beta-hCG tumor marker','LAB10262','HCGC',3,4,N+'316797'],
 ['afp','Alpha-fetoprotein (AFP) tumor marker','LAB10252','AFPTC',2,4,N+'317285'],
-['belay','Belay','','',60,4,'',{al:'summit ascent vantage liquid biopsy ctdna'}],
+['belay','Belay Summit 2.0 + Ascent + Vantage','','',60,4,'',{nc:1,al:'belay diagnostics liquid biopsy ctdna',n:['At least 6 mL in a plain CSF tube. No test code.']}],
 ['x1','CNSide','','',0,0,'',{dead:'Collected separately by the neuro-oncology team'}]]],
 ['Autoimmune',[
 ['ocb','Oligoclonal bands, CSF and blood (includes IgG index)','LAB740','OLBP',10,4,N+'317124',{gold:'',al:'ms multiple sclerosis olig'}],
@@ -131,7 +131,7 @@ const C=[['Basic and chemistry',[
 ['mye','Myelopathy, autoimmune/paraneoplastic (Mayo)','','MARUB',20,4,M+'605126',{n:[MAR,'Lab page: 4 mL preferred.']}],
 ['il2','Interleukin-2 receptor, soluble','LAB21471','AI2RCF',4,4,N+'1175826',{ice:1,al:'il-2 il2'}],
 ['il6','Interleukin-6','LAB1977','AI6CSF',4,4,N+'1175827',{ice:1,al:'il-6 il6',n:['Lab page: 1 mL preferred.']}],
-['cyt13','Cytokine Panel 13','','',4,4,A+'3003259',{ice:1,al:'cytokine-13 cytokines interleukin il-13 il13 il-6 il-2',n:['1 mL preferred. The panel includes IL-6 and IL-2 receptor.','Lab page: critical frozen, 30 minutes at room temperature.']}],
+['cyt13','Cytokine Panel 13','LAB2362','',4,4,A+'3003259',{ice:1,al:'cytokine-13 cytokines interleukin il-13 il13 il-6 il-2',n:['1 mL preferred. The panel includes IL-6 and IL-2 receptor.','Lab page: critical frozen, 30 minutes at room temperature.']}],
 ['mog','MOG antibody IgG','LAB4354','MOG',3,4,A+'3016853',{al:'myelin oligodendrocyte'}],
 ['aqp','Aquaporin-4 (AQP4) antibody IgG','LAB10275','NMO',3,4,A+'2011699',{al:'neuromyelitis'}]]],
 ['Neurodegenerative',[
@@ -213,7 +213,7 @@ function rack(P){POOL1=P.pool[0];
 const two=p=>[[0,'1 cell count (tube 1)'],[1,'2 cell counts (tubes 1 and 4)']].map(([v,l])=>`<button id="${p}two${v}" data-a="two" data-i="${v}" aria-pressed="${S.two===!!v}">${l}</button>`).join('');
 function list(){const q=S.q.toLowerCase().trim().split(/\s+/).filter(Boolean);let any=0;
   const h=C.map(([c,r])=>{const m=r.map(x=>T[x[0]]).filter(t=>{const s=[t.n,t.l,t.c,t.al,c].join(' ').toLowerCase();return q.every(w=>s.includes(w))});if(!m.length)return'';any=1;
-    return`<div class="cat"><h2>${c}</h2>${m.map(t=>t.dead?`<div class="t dead"><span>${t.n}<small>${t.dead}</small></span></div>`:`<button class="t" role="checkbox" aria-checked="${S.on.includes(t.id)}" id="b-${t.id}" data-a="tog" data-i="${t.id}"><span class="bx"></span><span>${t.n}<small>${[t.c,t.l,t.ice?'ice':'',t.sp?'specialty tube':'','gold'in t?'+ gold top blood':''].filter(Boolean).join(', ')||'No label code on the sheet'}</small></span><em>${F(min(t)*(t.id==='cell'&&S.two?2:1))} mL</em></button>${t.id==='cell'&&S.on.includes('cell')?`<div class="seg two">${two('o')}</div>`:''}`).join('')}</div>`}).join('')+
+    return`<div class="cat"><h2>${c}</h2>${m.map(t=>t.dead?`<div class="t dead"><span>${t.n}<small>${t.dead}</small></span></div>`:`<button class="t" role="checkbox" aria-checked="${S.on.includes(t.id)}" id="b-${t.id}" data-a="tog" data-i="${t.id}"><span class="bx"></span><span>${t.n}<small>${[t.c,t.l,t.ice?'ice':'',t.sp?'specialty tube':'','gold'in t?'+ gold top blood':''].filter(Boolean).join(', ')||(t.nc?'No test code':'No label code on the sheet')}</small></span><em>${F(min(t)*(t.id==='cell'&&S.two?2:1))} mL</em></button>${t.id==='cell'&&S.on.includes('cell')?`<div class="seg two">${two('o')}</div>`:''}`).join('')}</div>`}).join('')+
     (S.cust.length?`<div class="cat"><h2>Added by you</h2>${S.cust.map(t=>`<button class="t" role="checkbox" aria-checked="true" id="b-${t.id}" data-a="tog" data-i="${t.id}"><span class="bx"></span><span>${E(t.n)}</span><em>${F(t.v)} mL</em></button>`).join('')}</div>`:'');
   $('list').innerHTML=h&&any?h:h+'<p>No listed test matches. You can add it below.</p>';
   $('cv').innerHTML=step('cv','',S.cv,S.cv<=1,S.cv>=S.lim);
