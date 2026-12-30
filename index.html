@@ -33,11 +33,12 @@ h1{font-size:clamp(28px,5vw,40px)}
 .tb b{display:block;font:700 19px/1.2 "Barlow Semi Condensed",sans-serif;margin-top:5px}
 .pic{position:relative}.pic .ice{position:absolute;left:-4%;width:108%;bottom:-3%}.tb.off svg{opacity:.45}.small .tb{font-size:12px}.small .tb b{font-size:15px}.small .grp>p{font-size:13px}.small .tb i{padding:0;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.small .grp>p{width:0;min-width:100%}
 .tb i{font-style:normal;display:block;padding-inline:2px}
-.rnd{display:flex;width:fit-content;margin-left:auto;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.rnd input{width:22px;height:22px;margin:0;accent-color:#ffe81a}
+.opts{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;margin-top:8px}.site{display:flex}.site button{min-height:44px;padding:6px 14px;border:1.5px solid #fff;background:none;color:#fff;font-weight:600}.site button:first-child{border-radius:6px 0 0 6px}.site button:last-child{border-radius:0 6px 6px 0;border-left:0}.site button[aria-pressed=true]{background:#fff;color:#10202e}
+.rnd{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.rnd input{width:22px;height:22px;margin:0;accent-color:#ffe81a}
 #msg{margin:10px 0 0;text-align:center;font-weight:600;min-height:24px}
 </style>
 <header><div class="w"><div class="top"><h1>CSF volume calculator</h1><div class="tot" id="tot" aria-live="polite">0 <small>mL</small></div></div>
-<label class="rnd"><input type="checkbox" id="round"> Round up to whole mL</label><div class="rackrow" id="rack"></div><p id="msg"></p></div></header>
+<div class="opts"><div class="site" role="group" aria-label="Hospital"><button id="site-nyu" data-a="site" data-i="nyu">NYU</button><button id="site-bv" data-a="site" data-i="bv">Bellevue</button></div><label class="rnd"><input type="checkbox" id="round"> <span>Round up<span class="wl"> to whole mL</span></span></label></div><div class="rackrow" id="rack"></div><p id="msg"></p></div></header>
 <style>
 nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
 nav .w{display:flex;gap:4px}
@@ -75,7 +76,7 @@ a{color:var(--act)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-block:16px 28px}
 pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;background:var(--soft);padding:14px;border-radius:8px}
 @media(max-width:760px){.cols{columns:1}.plan{grid-template-columns:minmax(0,1fr);gap:16px}.prep{order:-1}}
-@media(max-width:480px){.bar .btn{padding-inline:12px}.top{align-items:center}}
+@media(max-width:480px){.wl{display:none}.bar .btn{padding-inline:12px}.top{align-items:center}}
 </style>
 <nav aria-label="Steps"><div class="w" id="nav"></div></nav>
 <main class="w">
@@ -84,7 +85,7 @@ pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;background:var(--soft);
 <div class="other"><h2>Test not listed</h2><p class="src">For miscellaneous tests. Check the volume with the lab; it isn't on the section sheet.</p><div class="find"><input id="cn" maxlength="60" placeholder="Test name" aria-label="Name of unlisted test"><div class="st" id="cv"></div><button class="btn" id="cadd" data-a="cadd">Add</button></div></div></section>
 <section id="s2" hidden></section></main>
 <div class="bar"><div class="w" id="bar"></div></div>
-<footer class="w">Volumes are minimums from the section's CSF Tests and Volumes sheet, June 11, 2026, plus Belay and Cytokine Panel 13. Tube order, labels and delivery follow the CSF collection email effective November 2. If any test needs ice, all the CSF goes on ice. Notes marked "lab page" come from the reference lab's own listing. Don't enter patient information. Unofficial aid for one neuroradiology section; confirm current requirements with your lab. <a href="../">More from Matt B</a></footer>
+<footer class="w">Volumes are minimums from the section's CSF Tests and Volumes sheet, June 11, 2026, plus Belay and Cytokine Panel 13. NYU tube order, labels and delivery follow the CSF collection email effective November 2. If any test needs ice, all the CSF goes on ice. Notes marked "lab page" come from the reference lab's own listing. Don't enter patient information. Unofficial aid for one neuroradiology section; confirm current requirements with your lab. <a href="../">More from Matt B</a></footer>
 <script>
 {
 const N='https://www.testmenu.com/nyumc/Tests/',A='https://ltd.aruplab.com/Tests/Pub/',M='https://www.mayocliniclabs.com/test-catalog/overview/',Q='https://testdirectory.questdiagnostics.com/test/test-detail/';
@@ -137,7 +138,8 @@ const C=[['Basic and chemistry',[
 ['tau','Phospho-tau / total tau / A-beta 42','LAB1992','ATAUC',20,4,A+'3017653',{ice:1,nf:1,cap:25,sp:'Low-bind polypropylene tube',al:'alzheimer admark athena amyloid ptau',n:['Low-bind polypropylene false-bottom tube (ARUP #58810).','Lab page: drip straight into the tube, no syringe or extension tubing, and not from the first 1 to 2 mL. Tube holds 2.5 mL.']}]]]];
 const T={};for(const[,r]of C)for(const[id,n,l,c,v,h,u,x]of r)T[id]={id,n,l,c,v,h,u,...x};
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),F=v=>String(Math.round(v)/10);
-const fresh=()=>({step:1,round:false,on:[],vol:{},two:false,mode:'few',afb:50,lim:80,ro:false,cust:[],cv:10,q:'',cn:''});
+let site0='nyu';try{if(localStorage.getItem('csf-site')==='bv')site0='bv'}catch{}
+const fresh=()=>({step:1,site:site0,round:false,on:[],vol:{},two:false,mode:'few',afb:50,lim:80,ro:false,cust:[],cv:10,q:'',cn:''});
 let S=fresh(),old=null;
 const get=id=>T[id]||{...S.cust.find(c=>c.id===id),h:4,l:'',c:'',u:'',cu:1};
 const min=t=>t.id==='afb'?S.afb:t.v;
@@ -182,13 +184,13 @@ function svg(b){
   const Y=v=>v<=10?tip-22*Math.sqrt(v/10):sh-(v-10)/(lim-10)*(sh-topY),y=Y(Math.min(b.v,lim));
   const body=`M16 27V${sh}L35 ${tip-2}Q40 ${tip+2} 45 ${tip-2}L64 ${sh}V27Z`;
   let tk='';for(let m=10;m<=lim;m+=fb?5:10)tk+=`<path d="M${m%50?56:51} ${Y(m)}H64" stroke="#10202e" stroke-width="1.3"/>`+(m%20||fb||(Y(m)>50&&Y(m)<108)?'':`<text x="50" y="${Y(m)+3}" text-anchor="end" font-size="8" font-weight="600" fill="#10202e">${m/10}</text>`);
-  const code=c?.c||'',ly=fb?72:78;
+  const bv=S.site==='bv',code=bv?'':c?.c||'',ly=fb?72:78;
   return`<svg viewBox="0 0 80 196" aria-hidden="true" font-family="Barlow Semi Condensed,sans-serif"><clipPath id="${id}"><path d="${body}"/></clipPath>
 <path d="M16 ${sh-2}V187Q16 191 20 191H60Q64 191 64 187V${sh-2}" fill="#dcebf5" fill-opacity=".42" stroke="#eef7fc" stroke-width="1.6"/><path d="M27 ${sh+14}V190M53 ${sh+14}V190" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
 <path d="${body}" fill="#e6f1f8" fill-opacity=".72"/><g clip-path="url(#${id})">${b.v?`<rect x="14" y="${y}" width="52" height="${tip-y+4}" fill="${b.sp&&!fb?'#ffd2a0':'#8fd0f2'}"/><ellipse cx="40" cy="${y}" rx="${b.v<10?Math.max(6,24*(tip-y)/22):24}" ry="2.6" fill="#d3effd"/>`:''}<rect x="19" y="27" width="4" height="${sh-27}" fill="#fff" opacity=".75"/></g>
 <path d="${body}" fill="none" stroke="#fff" stroke-width="1.8"/>${tk}
 <text x="${fb?40:36}" y="${fb?60:66}" text-anchor="middle" font-weight="700" font-size="26" fill="#10202e">${b.no}</text>
-${code?`<rect x="15" y="${ly}" width="${fb?40:34}" height="26" rx="1.5" fill="#ffe81a"/><text x="${fb?35:32}" y="${ly+17}" text-anchor="middle" font-weight="700" font-size="${code.length>9?5.6:code.length>5?7.6:9.5}" fill="#10202e">${E(code)}</text>`:''}
+${bv&&b.v?`<rect x="15" y="${ly}" width="${fb?40:34}" height="26" rx="1.5" fill="#ffe81a"/><text x="18" y="${ly+9}" font-weight="700" font-size="8" fill="#10202e">NAME</text><text x="18" y="${ly+17}" font-weight="700" font-size="8" fill="#10202e">MRN</text>`:''}${code?`<rect x="15" y="${ly}" width="${fb?40:34}" height="26" rx="1.5" fill="#ffe81a"/><text x="${fb?35:32}" y="${ly+17}" text-anchor="middle" font-weight="700" font-size="${code.length>9?5.6:code.length>5?7.6:9.5}" fill="#10202e">${E(code)}</text>`:''}
 <rect x="18" y="24" width="44" height="5" fill="${b.sp?'#c96a22':'#b9c9d4'}"/><path d="M13 9Q13 5 17 5H63Q67 5 67 9V25H13Z" fill="${b.sp?'#f08a3c':'#fff'}"/><path d="M17.5 9V25M22 9V25M26.500 9V25M31 9V25M35.500 9V25M40 9V25M44.500 9V25M49 9V25M53.500 9V25M58 9V25M62.500 9V25" stroke="#10202e" stroke-opacity=".22" stroke-width="1.6"/>
 </svg>`}
 const gold=`<svg viewBox="0 0 80 196" aria-hidden="true"><path d="M27 34V170Q27 190 40 190Q53 190 53 170V34Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1.8"/><path d="M28 74H52V146H28Z" fill="#9c1c25"/><path d="M28 146H52V156H28Z" fill="#f1dfae"/><path d="M28 156H52V170Q52 189 40 189Q28 189 28 170Z" fill="#8a1620"/><rect x="21" y="8" width="38" height="32" rx="5" fill="#e3a81c"/><path d="M27 12V36M33 12V36M39 12V36M45 12V36M51 12V36" stroke="#a87608" stroke-width="1.6"/><rect x="25" y="92" width="30" height="34" rx="1.5" fill="#ffe81a"/><text x="40" y="113" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="11" fill="#10202e">GOLD</text></svg>`;
@@ -224,14 +226,14 @@ function prep(P){const o=[],u=P.tray.filter(b=>b.v);
   P.ice&&o.push(`<b>Ice for all the CSF</b>, because of ${P.all.filter(t=>t.ice).map(t=>t.n).join(', ')}.`);
   P.blood.length&&o.push(`<b>${P.blood.length} gold top blood ${P.blood.length>1?'tubes':'tube'}</b> for ${P.blood.map(b=>b.t.n.split(',')[0]).join(' and ')}.`);
   P.all.filter(t=>t.form).forEach(t=>o.push(`<b>Form</b> from the referring provider for ${t.n.toLowerCase()}.`));
-  o.push('<b>One label per tube.</b> Extra labels go in the specimen bag.');
-  o.push('<b>Deliver</b> everything to the 3rd floor lab.');return o}
+  if(S.site==='bv'){o.push('<b>A label on every tube</b> with the patient\'s name and MRN in the corner of the label.');o.push('<b>All the orders</b>, sent with the samples.')}
+  else{o.push('<b>One label per tube.</b> Extra labels go in the specimen bag.');o.push('<b>Deliver</b> everything to the 3rd floor lab.')}return o}
 function s2(P){
   if(!P.all.length)return'<p>No tests picked yet. Go back to Orders to choose them.</p>';
   const row=t=>`<div class="r"><div>${E(t.n)}<small>${[t.c,t.l].filter(Boolean).join(', ')}${t.u?` <a href="${t.u}">Lab page</a>`:''}</small></div>${t.cu?`<b>${F(vol(t))} mL</b>`:t.fix?`<b>exactly ${F(t.v)} mL</b>`:`<div class="st">${step('vol',t.id,vol(t),vol(t)<=min(t),vol(t)>=cap(t))}</div>`}
 ${t.id==='afb'?`<div class="seg">${[[50,'Culture and stain, 5 mL'],[10,'Culture only, 1 mL']].map(([v,l])=>`<button id="afb${v}" data-a="afb" data-i="${v}" aria-pressed="${S.afb===v}">${l}</button>`).join('')}</div>`:''}${t.id==='cell'?`<div class="seg">${two('t')}</div>`:''}${NT(t).map(n=>`<p class="n">${n}</p>`).join('')}</div>`;
   return`<div class="plan"><div>
-<p class="how">You don't need to separate the samples. Fill the tubes shown above and send all of it. It gets divided after delivery.</p>
+<p class="how">${S.site==='bv'?'Fill the tubes shown above.':'You don\'t need to separate the samples. Fill the tubes shown above and send all of it. It gets divided after delivery.'}</p>${S.site==='bv'?'<p class="src">Volumes, test codes, tube order and ice rules are from NYU. Confirm them with the Bellevue lab.</p>':''}
 ${P.pool.length||P.all.some(t=>HOME[t.id]===2)?`<div class="seg" style="margin-bottom:16px">${[['few','Fewest tubes'],['even','Lab tube order, spread out']].map(([v,l])=>`<button id="m${v}" data-a="mode" data-i="${v}" aria-pressed="${S.mode===v}">${l}</button>`).join('')}</div>`:''}
 <div class="tube"><h3><span>Tests and volumes</span><span>${F(P.raw)} mL</span></h3>${P.sum>P.raw?`<p class="src">Rounded up to ${F(P.sum)} mL to collect.</p>`:''}${P.all.map(t=>row(t)).join('')}</div></div>
 <div class="prep"><h2>Have ready</h2><ul>${prep(P).map(x=>`<li>${x}</li>`).join('')}</ul>${P.need?`<div class="seg"><button id="ro" data-a="ro" aria-pressed="${S.ro}">${S.ro?'Including':'Include'} ${F(P.need)} mL of first flow in the total</button></div><p class="src">The lab page says not to use the first 2 mL for this test, and the tubes before it hold only ${F(20-P.need)} mL.</p>`:''}
@@ -242,8 +244,8 @@ const what=(b,P)=>[...b.h.map(t=>t.n),...(b.p?[`${F(b.p)} mL for other tests`]:[
 function text(P){const l=[`CSF total ${F(P.total)} mL (${S.round?`minimum volumes ${F(P.raw)} mL, rounded up`:'minimum volumes'})`];if(S.ro&&P.need)l.push(`First ${F(P.need)} mL: not for testing`);
   for(const b of P.seq)l.push(`Tube ${b.no}: ${F(b.v)} mL${b.sp?', '+b.sp:''}. ${what(b,P).join('; ')}`);
   if(P.pool.length)l.push(`Other tests: ${P.pool.map(t=>`${t.n} ${F(vol(t))} mL`).join('; ')}`);
-  P.blood.forEach(b=>l.push(`Blood: gold top${b.ml?' '+b.ml:''}, ${b.t.n}`));l.push((P.ice?'All CSF on ice, stat. ':'')+'Deliver to 3rd floor lab. One label per tube, extras in the bag.');return l.join('\n')}
-function draw(){const P=plan(),f=document.activeElement?.id;$('round').checked=S.round;rack(P);
+  P.blood.forEach(b=>l.push(`Blood: gold top${b.ml?' '+b.ml:''}, ${b.t.n}`));l.push((P.ice?'All CSF on ice, stat. ':'')+(S.site==='bv'?'Bellevue: patient name and MRN label on every tube. Send all orders with the samples.':'Deliver to 3rd floor lab. One label per tube, extras in the bag.'));return l.join('\n')}
+function draw(){const P=plan(),f=document.activeElement?.id;$('round').checked=S.round;for(const i of['nyu','bv'])$('site-'+i).setAttribute('aria-pressed',S.site===i);rack(P);
   $('nav').innerHTML=['Orders','Tubes'].map((n,i)=>`<button id="n${i+1}" data-a="go" data-i="${i+1}" ${S.step===i+1?'aria-current="step"':''}>${n}</button>`).join('');
   for(const i of[1,2])$('s'+i).hidden=S.step!==i;
   if(S.step===1)list();if(S.step===2)$('s2').innerHTML=s2(P);
@@ -258,13 +260,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='go'){S.step=+i;draw();const y=document.querySelector('nav');if(y.getBoundingClientRect().top<=0)scrollTo(0,y.previousElementSibling.previousElementSibling.offsetHeight);return}
   if(a==='vol'){const t=get(i),v=vol(t),w=s>0?Math.floor(v/5)*5+5:Math.ceil(v/5)*5-5;S.vol[i]=Math.max(min(t),Math.min(cap(t),w))}
   if(a==='lim')S.lim+=s*10;
+  if(a==='site'){S.site=site0=i;try{localStorage.setItem('csf-site',i)}catch{}}
   if(a==='mode')S.mode=i;
   if(a==='afb'){S.afb=+i;delete S.vol.afb}
   if(a==='two')S.two=i==='1';
   if(a==='ro')S.ro=!S.ro;
   if(a==='cv')S.cv=Math.max(1,Math.min(S.lim,s>0?Math.floor(S.cv/5)*5+5:Math.ceil(S.cv/5)*5-5));
   if(a==='cadd'){const n=$('cn').value.trim();if(!n){$('cn').focus();return}const id='u'+Date.now();S.cust.push({id,n,v:S.cv});S.on.push(id);$('cn').value=S.cn='';S.cv=10}
-  if(a==='clr'){old=S;S={...fresh(),round:old.round};$('q').value=$('cn').value=''}
+  if(a==='clr'){old=S;S={...fresh(),round:old.round,site:old.site};$('q').value=$('cn').value=''}
   if(a==='back'){S=old;old=null;$('q').value=S.q;$('cn').value=S.cn}
   if(a==='copy'){const x=text(plan()),fail=()=>{let p=$('cp');if(!p){p=document.createElement('pre');p.id='cp';$('s2').append(p)}p.textContent=x};navigator.clipboard?navigator.clipboard.writeText(x).then(()=>{b.textContent='Copied'},fail):fail();return}
   draw()});
