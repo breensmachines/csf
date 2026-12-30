@@ -205,7 +205,7 @@ function rack(P){POOL1=P.pool[0];
   SM=tw<74;R.classList.toggle('small',SM);R.style.setProperty('--tw',tw+'px');R.style.setProperty('--gg',gg+'px');
   const g=(t,h)=>`<div class="grp"><p>${t}</p>${h}</div>`;
   $('rack').innerHTML=g('LP tray tubes',tbs(P.tray))+(P.ex.length?g(SM?'Extra':P.ex.length>1?'Extra tubes':'Extra tube',tbs(P.ex)):'')+(P.blood.length?g('Blood',`<div class="tubes">${P.blood.map(b=>`<div class="tb">${gold}<b>${b.ml||'1 tube'}</b><i>Gold top, ${E(b.t.c)}</i></div>`).join('')}</div>`):'');
-  $('msg').textContent=!P.all.length?'Pick the ordered tests below and the tubes will fill.':P.ice.length?`Ice for ${tn(P.ice)} only. Stat delivery to the 3rd floor lab.`:'No ice needed. Deliver to the 3rd floor lab.';
+  $('msg').textContent=!P.all.length?'Pick the ordered tests below and the tubes will fill.':P.ice.length?`Ice for ${tn(P.ice)} only. Deliver stat.`:'No ice needed.';
   $('tot').innerHTML=F(P.total)+' <small>mL</small>'}
 const two=p=>[[0,'1 cell count (tube 1)'],[1,'2 cell counts (tubes 1 and 4)']].map(([v,l])=>`<button id="${p}two${v}" data-a="two" data-i="${v}" aria-pressed="${S.two===!!v}">${l}</button>`).join('');
 function list(){const q=S.q.toLowerCase().trim().split(/\s+/).filter(Boolean);let any=0;
