@@ -83,7 +83,7 @@ pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;background:var(--soft);
 <div class="other"><h2>Test not listed</h2><p class="src">For miscellaneous tests such as Belay. Check the volume with the lab; it isn't on the section sheet.</p><div class="find"><input id="cn" maxlength="60" placeholder="Test name" aria-label="Name of unlisted test"><div class="st" id="cv"></div><button class="btn" id="cadd" data-a="cadd">Add</button></div></div></section>
 <section id="s2" hidden></section></main>
 <div class="bar"><div class="w" id="bar"></div></div>
-<footer class="w">Volumes are minimums from the section's CSF Tests and Volumes sheet, June 11, 2026. Tube order, labels and delivery follow the CSF collection email effective November 2. Ice is shown only for the tube holding an iced test. Notes marked "lab page" come from the reference lab's own listing. Don't enter patient information. Unofficial aid for one neuroradiology section; confirm current requirements with your lab. <a href="../">More from Matt B</a></footer>
+<footer class="w">Volumes are minimums from the section's CSF Tests and Volumes sheet, June 11, 2026. Tube order, labels and delivery follow the CSF collection email effective November 2. If any test needs ice, all the CSF goes on ice. Notes marked "lab page" come from the reference lab's own listing. Don't enter patient information. Unofficial aid for one neuroradiology section; confirm current requirements with your lab. <a href="../">More from Matt B</a></footer>
 <script>
 {
 const N='https://www.testmenu.com/nyumc/Tests/',A='https://ltd.aruplab.com/Tests/Pub/',M='https://www.mayocliniclabs.com/test-catalog/overview/',Q='https://testdirectory.questdiagnostics.com/test/test-detail/';
@@ -134,44 +134,38 @@ const C=[['Basic and chemistry',[
 ['tau','Phospho-tau / total tau / A-beta 42','LAB1992','ATAUC',20,4,A+'3017653',{ice:1,nf:1,cap:25,sp:'Low-bind polypropylene tube',al:'alzheimer admark athena amyloid ptau',n:['Low-bind polypropylene false-bottom tube (ARUP #58810).','Lab page: drip straight into the tube, no syringe or extension tubing, and not from the first 1 to 2 mL. Tube holds 2.5 mL.']}]]]];
 const T={};for(const[,r]of C)for(const[id,n,l,c,v,h,u,x]of r)T[id]={id,n,l,c,v,h,u,...x};
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),F=v=>String(Math.round(v)/10);
-const fresh=()=>({step:1,on:[],vol:{},two:false,mode:'few',man:{},afb:50,lim:80,ro:false,cust:[],cv:10,q:'',cn:''});
+const fresh=()=>({step:1,on:[],vol:{},two:false,mode:'few',afb:50,lim:80,ro:false,cust:[],cv:10,q:'',cn:''});
 let S=fresh(),old=null;
 const get=id=>T[id]||{...S.cust.find(c=>c.id===id),h:4,l:'',c:'',u:'',cu:1};
 const min=t=>t.id==='afb'?S.afb:t.v;
 const cap=t=>t.fix?t.v:t.cap||S.lim;
 const vol=t=>Math.max(min(t),Math.min(cap(t),S.vol[t.id]||0));
 
-// Cell count is tube 1 and culture tube 3. Chemistry joins tube 1, or takes tube 2 when spreading. Iced tests share one tube.
-// Everything else is one pool of mL that can sit in any tube, because the lab aliquots.
+// Cell count is tube 1 and culture tube 3. Chemistry joins tube 1, or takes tube 2 when spreading. 
+// Everything else is one pool of mL that can sit in any tube, because samples are divided after delivery.
+// If any test needs ice, every CSF tube goes on ice.
 const HOME={cell:1,prot:2,gluc:2,cult:3,fung:3,afb:3};
 function plan(){
-  const mk=(k,no)=>({k,no,h:[],p:0,v:0,ice:false}),tray=[1,2,3,4].map(n=>mk('t'+n,n)),sp=[],blood=[],pool=[],iced=[],extra=[];
+  const mk=(k,no)=>({k,no,h:[],p:0,v:0,ice:false}),tray=[1,2,3,4].map(n=>mk('t'+n,n)),sp=[],blood=[],pool=[],extra=[];
   const all=Object.keys(T).concat(S.cust.map(c=>c.id)).filter(i=>S.on.includes(i)).map(get);
   const put=(b,t)=>{b.h.push(t);b.v+=vol(t)};let left=0;
   for(const t of all){
     if('gold'in t)blood.push({t,ml:t.gold});
-    if(t.sp){const b=mk('s'+t.id,0);b.sp=t.sp;b.ice=!!t.ice;put(b,t);sp.push(b)}
-    else if(t.ice)iced.push(t);
+    if(t.sp){const b=mk('s'+t.id,0);b.sp=t.sp;put(b,t);sp.push(b)}
     else if(HOME[t.id]){put(tray[S.mode==='few'&&HOME[t.id]===2?0:HOME[t.id]-1],t);if(t.id==='cell'&&S.two)put(tray[3],t)}
     else{pool.push(t);left+=vol(t)}}
   for(const b of tray)if(b.v>S.lim){left+=b.v-S.lim;b.v=S.lim}
-  if(iced.length){const need=iced.reduce((a,t)=>a+vol(t),0),top=Math.max(0,...tray.filter(b=>b.v).map(b=>b.no));
-    let b=tray.find(b=>!b.v&&b.no>top)||[...tray].reverse().find(b=>!b.v)||[...tray].reverse().find(b=>b.v+need<=S.lim);
-    if(!b){b=mk('ice',0);extra.push(b)}b.ice=true;iced.forEach(t=>put(b,t))}
-  const poolT=left,room=b=>Math.max(0,S.lim-b.v),add=(b,m)=>{m=Math.min(m,room(b),left);b.p+=m;b.v+=m;left-=m};
-  const ok=tray.filter(b=>!b.ice),man=ok.filter(b=>b.k in S.man),auto=ok.filter(b=>!(b.k in S.man));
-  man.forEach(b=>add(b,S.man[b.k]));
-  if(S.mode==='even'){let g=0;while(left>0&&g++<2000){const b=auto.filter(room).sort((a,b)=>a.v-b.v)[0];if(!b)break;add(b,1)}}
-  else for(const b of[...auto.filter(b=>b.v).reverse(),...auto.filter(b=>!b.v)])add(b,left);
-  man.forEach(b=>add(b,left));
+  const room=b=>Math.max(0,S.lim-b.v),add=(b,m)=>{m=Math.min(m,room(b),left);b.p+=m;b.v+=m;left-=m};
+  if(S.mode==='even'){let g=0;while(left>0&&g++<2000){const b=tray.filter(room).sort((a,b)=>a.v-b.v)[0];if(!b)break;add(b,1)}}
+  else for(const b of[...tray.filter(b=>b.v).reverse(),...tray.filter(b=>!b.v)])add(b,left);
   while(left>0){const b=mk('e'+extra.length,0);extra.push(b);add(b,left)}
   const ex=[...extra,...sp];ex.forEach((b,i)=>b.no=5+i);
-  const seq=[...tray.filter(b=>b.v),...ex];
+  const seq=[...tray.filter(b=>b.v),...ex],ice=all.some(t=>t.ice);seq.forEach(b=>b.ice=ice);
   for(const b of[...tray,...ex]){const c=[['cell','Cell count'],['prot','Chemistry'],['gluc','Chemistry'],['cult','Culture'],['fung','Culture'],['afb','Culture']].filter(([i])=>b.h.some(t=>t.id===i)).map(x=>x[1]);
-    b.role=b.sp||[...new Set(c.concat(b.h.some(t=>t.ice)?'On ice':[],b.p?(c.length?'shared':'Shared'):[]))].join(' + ')||'Not needed'}
+    b.role=b.sp||[...new Set(c.concat(b.p?(c.length?'other tests':'Other tests'):[]))].join(' + ')||'Not needed'}
   let lead=0,need=0;for(const b of seq){if(b.h.some(t=>t.nf)){need=Math.max(0,20-lead);break}lead+=b.v}
   const sum=seq.reduce((a,b)=>a+b.v,0);
-  return{all,tray,extra,sp,ex,seq,blood,pool,poolT,need,ice:seq.filter(b=>b.ice),sum,total:sum+(S.ro?need:0)}
+  return{all,tray,extra,sp,ex,seq,blood,pool,need,ice,sum,total:sum+(S.ro?need:0)}
 }
 let POOL1=null;
 const LC=b=>b.h[0]||POOL1;
@@ -194,7 +188,7 @@ const gold=`<svg viewBox="0 0 80 196" aria-hidden="true"><path d="M27 34V170Q27 
 const cubes=(()=>{let s='';[[2,2,-9],[25,8,7],[49,1,14],[-2,25,10],[19,29,-12],[41,24,6],[60,27,-8]].forEach(([x,y,a])=>s+=`<g transform="rotate(${a} ${x+11} ${y+11})"><rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="#c4ebff" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/><path d="M${x+5} ${y+14}L${x+12} ${y+6}" stroke="#fff" stroke-width="2.5"/></g>`);
   return`<svg viewBox="-6 -4 92 60" aria-hidden="true" class="ice">${s}</svg>`})();
 let SM=false;
-const short=b=>b.sp?(b.sp.startsWith('Chilled')?'Acid tube':'Low bind'):b.v?b.role.replace('Cell count','Cells').replace('Chemistry','Chem').replace(/ \+ /g,', '):'';
+const short=b=>b.sp?(b.sp.startsWith('Chilled')?'Acid tube':'Low bind'):b.v?b.role.replace('Cell count','Cells').replace('Chemistry','Chem').replace('ther tests','ther').replace(/ \+ /g,', '):'';
 const pic=b=>`<div class="pic">${svg(b)}${b.ice?cubes:''}</div>`;
 function tbs(list){return`<div class="tubes">${list.map(b=>`<div class="tb ${b.v?'':'off'}">${pic(b)}<b>${b.v?F(b.v)+' mL':'Empty'}</b><i>${E(SM?short(b):b.role)}</i></div>`).join('')}</div>`}
 const tn=a=>(a.length>1?'tubes ':'tube ')+a.map(b=>b.no).join(' and ').replace(/ and (?=.* and )/g,', ');
@@ -205,7 +199,7 @@ function rack(P){POOL1=P.pool[0];
   SM=tw<74;R.classList.toggle('small',SM);R.style.setProperty('--tw',tw+'px');R.style.setProperty('--gg',gg+'px');
   const g=(t,h)=>`<div class="grp"><p>${t}</p>${h}</div>`;
   $('rack').innerHTML=g('LP tray tubes',tbs(P.tray))+(P.ex.length?g(SM?'Extra':P.ex.length>1?'Extra tubes':'Extra tube',tbs(P.ex)):'')+(P.blood.length?g('Blood',`<div class="tubes">${P.blood.map(b=>`<div class="tb">${gold}<b>${b.ml||'1 tube'}</b><i>Gold top, ${E(b.t.c)}</i></div>`).join('')}</div>`):'');
-  $('msg').textContent=!P.all.length?'Pick the ordered tests below and the tubes will fill.':P.ice.length?`Ice for ${tn(P.ice)} only. Deliver stat.`:'No ice needed.';
+  $('msg').textContent=!P.all.length?'Pick the ordered tests below and the tubes will fill.':P.ice?'All CSF tubes go on ice. Deliver stat.':'No ice needed.';
   $('tot').innerHTML=F(P.total)+' <small>mL</small>'}
 const two=p=>[[0,'1 cell count (tube 1)'],[1,'2 cell counts (tubes 1 and 4)']].map(([v,l])=>`<button id="${p}two${v}" data-a="two" data-i="${v}" aria-pressed="${S.two===!!v}">${l}</button>`).join('');
 function list(){const q=S.q.toLowerCase().trim().split(/\s+/).filter(Boolean);let any=0;
@@ -220,31 +214,28 @@ function prep(P){const o=[],u=P.tray.filter(b=>b.v);
   if(u.length)o.push(`<b>Tray ${tn(u)}</b>, numbered.`);
   P.extra.length&&o.push(`<b>${P.extra.length} overflow ${P.extra.length>1?'tubes':'tube'}</b>: the total is more than the tray tubes hold.`);
   P.sp.forEach(b=>o.push(`<b>${b.sp}</b> for ${b.h[0].n}.`));
-  P.ice.length&&o.push(`<b>Ice for ${tn(P.ice)}</b>: ${P.ice.flatMap(b=>b.h.filter(t=>t.ice).map(t=>t.n)).join(', ')}. The other tubes don't need it.`);
+  P.ice&&o.push(`<b>Ice for all the CSF</b>, because of ${P.all.filter(t=>t.ice).map(t=>t.n).join(', ')}.`);
   P.blood.length&&o.push(`<b>${P.blood.length} gold top blood ${P.blood.length>1?'tubes':'tube'}</b> for ${P.blood.map(b=>b.t.n.split(',')[0]).join(' and ')}.`);
   P.all.filter(t=>t.form).forEach(t=>o.push(`<b>Form</b> from the referring provider for ${t.n.toLowerCase()}.`));
   o.push('<b>One label per tube.</b> Extra labels go in the specimen bag.');
   o.push('<b>Deliver</b> everything to the 3rd floor lab.');return o}
 function s2(P){
   if(!P.all.length)return'<p>No tests picked yet. Go back to Orders to choose them.</p>';
-  const row=(t,ro)=>`<div class="r"><div>${E(t.n)}<small>${[t.c,t.l].filter(Boolean).join(', ')}${t.u?` <a href="${t.u}">Lab page</a>`:''}</small></div>${ro||t.cu?`<b>${F(vol(t))} mL</b>`:t.fix?`<b>exactly ${F(t.v)} mL</b>`:`<div class="st">${step('vol',t.id,vol(t),vol(t)<=min(t),vol(t)>=cap(t))}</div>`}
-${t.id==='afb'?`<div class="seg">${[[50,'Culture and stain, 5 mL'],[10,'Culture only, 1 mL']].map(([v,l])=>`<button id="afb${v}" data-a="afb" data-i="${v}" aria-pressed="${S.afb===v}">${l}</button>`).join('')}</div>`:''}${t.id==='cell'&&!ro?`<div class="seg">${two('t')}</div>`:''}${NT(t).map(n=>`<p class="n">${n}</p>`).join('')}</div>`;
-  const mv=b=>P.poolT&&!b.sp&&!b.ice&&b.no<5?`<div class="r"><div>Shared CSF in this tube<small>${b.k in S.man?'Set by you':'Set automatically'}</small></div><div class="st">${step('man',b.k,b.p,!b.p,b.v>=S.lim||b.p>=P.poolT)}</div></div>`:b.p?`<div class="r"><div>Shared CSF</div><b>${F(b.p)} mL</b></div>`:'';
-  const show=[...P.tray.filter(b=>b.v||P.poolT),...P.ex];
+  const row=t=>`<div class="r"><div>${E(t.n)}<small>${[t.c,t.l].filter(Boolean).join(', ')}${t.u?` <a href="${t.u}">Lab page</a>`:''}</small></div>${t.cu?`<b>${F(vol(t))} mL</b>`:t.fix?`<b>exactly ${F(t.v)} mL</b>`:`<div class="st">${step('vol',t.id,vol(t),vol(t)<=min(t),vol(t)>=cap(t))}</div>`}
+${t.id==='afb'?`<div class="seg">${[[50,'Culture and stain, 5 mL'],[10,'Culture only, 1 mL']].map(([v,l])=>`<button id="afb${v}" data-a="afb" data-i="${v}" aria-pressed="${S.afb===v}">${l}</button>`).join('')}</div>`:''}${t.id==='cell'?`<div class="seg">${two('t')}</div>`:''}${NT(t).map(n=>`<p class="n">${n}</p>`).join('')}</div>`;
   return`<div class="plan"><div>
-<p class="how">${S.mode==='few'?'Cell count and chemistry share tube 1, and cultures go in tube 3.':'Cell count goes in tube 1, chemistry in tube 2 and cultures in tube 3.'} Tests that need ice share one tube. ${P.poolT?`The other ${F(P.poolT)} mL can go in any of the tubes, because the lab splits it.`:''}</p>
-${P.poolT||P.all.some(t=>HOME[t.id]===2)?`<div class="seg" style="margin-bottom:16px">${[['few','Fewest tubes'],['even','Lab tube order, spread out']].map(([v,l])=>`<button id="m${v}" data-a="mode" data-i="${v}" aria-pressed="${S.mode===v&&!Object.keys(S.man).length}">${l}</button>`).join('')}</div>`:''}
-${show.map(b=>`<div class="tube"><h3><span>${b.no>4?'Extra tube':'Tube'} ${b.no}: ${E(b.role)}</span><span>${F(b.v)} mL</span></h3>${b.h.map(t=>row(t,t.id==='cell'&&b.no===4)).join('')}${mv(b)}</div>`).join('')}
-${P.pool.length?`<div class="tube"><h3><span>Tests drawn from shared CSF</span><span>${F(P.pool.reduce((a,t)=>a+vol(t),0))} mL</span></h3>${P.pool.map(t=>row(t)).join('')}</div>`:''}</div>
+<p class="how">You don't need to separate the samples. Fill the tubes shown above and send all of it. It gets divided after delivery.</p>
+${P.pool.length||P.all.some(t=>HOME[t.id]===2)?`<div class="seg" style="margin-bottom:16px">${[['few','Fewest tubes'],['even','Lab tube order, spread out']].map(([v,l])=>`<button id="m${v}" data-a="mode" data-i="${v}" aria-pressed="${S.mode===v}">${l}</button>`).join('')}</div>`:''}
+<div class="tube"><h3><span>Tests and volumes</span><span>${F(P.sum)} mL</span></h3>${P.all.map(t=>row(t)).join('')}</div></div>
 <div class="prep"><h2>Have ready</h2><ul>${prep(P).map(x=>`<li>${x}</li>`).join('')}</ul>${P.need?`<div class="seg"><button id="ro" data-a="ro" aria-pressed="${S.ro}">${S.ro?'Including':'Include'} ${F(P.need)} mL of first flow in the total</button></div><p class="src">The lab page says not to use the first 2 mL for this test, and the tubes before it hold only ${F(20-P.need)} mL.</p>`:''}
 <div class="r"><div>Fill limit per tray tube<small>Set to what your tray holds</small></div><div class="st">${step('lim','',S.lim,S.lim<=50,S.lim>=120)}</div></div></div></div>`}
 const NOTE={};for(const[,r]of C)for(const x of r)if(x[7]?.n){NOTE[x[0]]=x[7].n;T[x[0]].n=x[1]}
 function NT(t){return NOTE[t.id]||[]}
-const what=(b,P)=>[...b.h.map(t=>t.n),...(b.p?[`${F(b.p)} mL shared`]:[])];
+const what=(b,P)=>[...b.h.map(t=>t.n),...(b.p?[`${F(b.p)} mL for other tests`]:[])];
 function text(P){const l=[`CSF total ${F(P.total)} mL (minimum volumes)`];if(S.ro&&P.need)l.push(`First ${F(P.need)} mL: not for testing`);
-  for(const b of P.seq)l.push(`Tube ${b.no}: ${F(b.v)} mL${b.ice?', ON ICE':''}${b.sp?', '+b.sp:''}. ${what(b,P).join('; ')}`);
-  if(P.pool.length)l.push(`From shared CSF: ${P.pool.map(t=>`${t.n} ${F(vol(t))} mL`).join('; ')}`);
-  P.blood.forEach(b=>l.push(`Blood: gold top${b.ml?' '+b.ml:''}, ${b.t.n}`));l.push((P.ice.length?`Ice: ${tn(P.ice)} only, stat. `:'')+'Deliver to 3rd floor lab. One label per tube, extras in the bag.');return l.join('\n')}
+  for(const b of P.seq)l.push(`Tube ${b.no}: ${F(b.v)} mL${b.sp?', '+b.sp:''}. ${what(b,P).join('; ')}`);
+  if(P.pool.length)l.push(`Other tests: ${P.pool.map(t=>`${t.n} ${F(vol(t))} mL`).join('; ')}`);
+  P.blood.forEach(b=>l.push(`Blood: gold top${b.ml?' '+b.ml:''}, ${b.t.n}`));l.push((P.ice?'All CSF on ice, stat. ':'')+'Deliver to 3rd floor lab. One label per tube, extras in the bag.');return l.join('\n')}
 function draw(){const P=plan(),f=document.activeElement?.id;rack(P);
   $('nav').innerHTML=['Orders','Tubes'].map((n,i)=>`<button id="n${i+1}" data-a="go" data-i="${i+1}" ${S.step===i+1?'aria-current="step"':''}>${n}</button>`).join('');
   for(const i of[1,2])$('s'+i).hidden=S.step!==i;
@@ -260,11 +251,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='go'){S.step=+i;draw();const y=document.querySelector('nav');if(y.getBoundingClientRect().top<=0)scrollTo(0,y.previousElementSibling.previousElementSibling.offsetHeight);return}
   if(a==='vol'){const t=get(i),v=vol(t),w=s>0?Math.floor(v/5)*5+5:Math.ceil(v/5)*5-5;S.vol[i]=Math.max(min(t),Math.min(cap(t),w))}
   if(a==='lim')S.lim+=s*10;
-  if(a==='mode'){S.mode=i;S.man={}}
-  if(a==='man'){const b=plan().tray.find(b=>b.k===i);S.man[i]=Math.max(0,s>0?Math.floor(b.p/5)*5+5:Math.ceil(b.p/5)*5-5)}
+  if(a==='mode')S.mode=i;
   if(a==='afb'){S.afb=+i;delete S.vol.afb}
   if(a==='two')S.two=i==='1';
-  if(['tog','basic','two','cadd','vol','afb','lim'].includes(a))S.man={};
   if(a==='ro')S.ro=!S.ro;
   if(a==='cv')S.cv=Math.max(1,Math.min(S.lim,s>0?Math.floor(S.cv/5)*5+5:Math.ceil(S.cv/5)*5-5));
   if(a==='cadd'){const n=$('cn').value.trim();if(!n){$('cn').focus();return}const id='u'+Date.now();S.cust.push({id,n,v:S.cv});S.on.push(id);$('cn').value=S.cn='';S.cv=10}
