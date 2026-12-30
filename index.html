@@ -146,7 +146,7 @@ const min=t=>t.id==='afb'?S.afb:t.v;
 const cap=t=>t.fix?t.v:t.cap||S.lim;
 const vol=t=>Math.max(min(t),Math.min(cap(t),S.vol[t.id]||0));
 
-// Cell count, chemistry and culture keep their numbered tube. Iced tests share one tube.
+// Cell count is tube 1 and culture tube 3. Chemistry joins tube 1, or takes tube 2 when spreading. Iced tests share one tube.
 // Everything else is one pool of mL that can sit in any tube, because the lab aliquots.
 const HOME={cell:1,prot:2,gluc:2,cult:3,fung:3,afb:3};
 function plan(){
@@ -157,7 +157,7 @@ function plan(){
     if('gold'in t)blood.push({t,ml:t.gold});
     if(t.sp){const b=mk('s'+t.id,0);b.sp=t.sp;b.ice=!!t.ice;put(b,t);sp.push(b)}
     else if(t.ice)iced.push(t);
-    else if(HOME[t.id]){put(tray[HOME[t.id]-1],t);if(t.id==='cell'&&S.two)put(tray[3],t)}
+    else if(HOME[t.id]){put(tray[S.mode==='few'&&HOME[t.id]===2?0:HOME[t.id]-1],t);if(t.id==='cell'&&S.two)put(tray[3],t)}
     else{pool.push(t);left+=vol(t)}}
   for(const b of tray)if(b.v>S.lim){left+=b.v-S.lim;b.v=S.lim}
   if(iced.length){const need=iced.reduce((a,t)=>a+vol(t),0),top=Math.max(0,...tray.filter(b=>b.v).map(b=>b.no));
@@ -231,8 +231,8 @@ ${t.id==='afb'?`<div class="seg">${[[50,'Culture and stain, 5 mL'],[10,'Culture 
   const mv=b=>P.poolT&&!b.sp&&!b.ice&&b.no<5?`<div class="r"><div>Shared CSF in this tube<small>${b.k in S.man?'Set by you':'Set automatically'}</small></div><div class="st">${step('man',b.k,b.p,lock||!b.p,lock||b.v>=S.lim||b.p>=P.poolT)}</div></div>`:b.p?`<div class="r"><div>Shared CSF</div><b>${F(b.p)} mL</b></div>`:'';
   const show=[...P.tray.filter(b=>b.v||P.poolT),...P.ex];
   return`${S.done.length?'<p class="warn">Collection has started, so tests and volumes are locked. Undo the collected tubes to change them.</p>':''}<div class="plan"><div>
-<p class="how">Cell count goes in tube 1, chemistry in tube 2 and cultures in tube 3. Tests that need ice share one tube. ${P.poolT?`The other ${F(P.poolT)} mL can go in any of the tubes, because the lab splits it.`:''}</p>
-${P.poolT?`<div class="seg" style="margin-bottom:16px">${[['few','Fewest tubes'],['even','Spread evenly']].map(([v,l])=>`<button id="m${v}" data-a="mode" data-i="${v}" aria-pressed="${S.mode===v&&!Object.keys(S.man).length}" ${lock}>${l}</button>`).join('')}</div>`:''}
+<p class="how">${S.mode==='few'?'Cell count and chemistry share tube 1, and cultures go in tube 3.':'Cell count goes in tube 1, chemistry in tube 2 and cultures in tube 3.'} Tests that need ice share one tube. ${P.poolT?`The other ${F(P.poolT)} mL can go in any of the tubes, because the lab splits it.`:''}</p>
+${P.poolT||P.all.some(t=>HOME[t.id]===2)?`<div class="seg" style="margin-bottom:16px">${[['few','Fewest tubes'],['even','Lab tube order, spread out']].map(([v,l])=>`<button id="m${v}" data-a="mode" data-i="${v}" aria-pressed="${S.mode===v&&!Object.keys(S.man).length}" ${lock}>${l}</button>`).join('')}</div>`:''}
 ${show.map(b=>`<div class="tube"><h3><span>${b.no>4?'Extra tube':'Tube'} ${b.no}: ${E(b.role)}</span><span>${F(b.v)} mL</span></h3>${b.h.map(t=>row(t,t.id==='cell'&&b.no===4)).join('')}${mv(b)}</div>`).join('')}
 ${P.pool.length?`<div class="tube"><h3><span>Tests drawn from shared CSF</span><span>${F(P.pool.reduce((a,t)=>a+vol(t),0))} mL</span></h3>${P.pool.map(t=>row(t)).join('')}</div>`:''}</div>
 <div class="prep"><h2>Have ready</h2><ul>${prep(P).map(x=>`<li>${x}</li>`).join('')}</ul>${P.need?`<div class="seg"><button id="ro" data-a="ro" aria-pressed="${S.ro}" ${lock}>${S.ro?'Including':'Include'} ${F(P.need)} mL of first flow in the total</button></div><p class="src">The lab page says not to use the first 2 mL for this test, and the tubes before it hold only ${F(20-P.need)} mL.</p>`:''}
